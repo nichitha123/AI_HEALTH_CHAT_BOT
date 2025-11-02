@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Health Chatbot 💪</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+  <!-- Animated background icons -->
+  <div class="dumbbell"></div>
+  <div class="dumbbell"></div>
+  <div class="dumbbell"></div>
+  <div class="heartbeat">❤️</div>
+
+  <div class="chat-container">
+    <h1>AI Health Coach 🤖💪</h1>
+
+    <!-- Dynamic fitness quote -->
+    <div id="fitness-quote">🏃 “Push yourself, because no one else will do it for you!”</div>
+
+    <!-- Chat box -->
+    <div id="chat-box"></div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your message here..." />
+      <button onclick="sendMessage()">Send 🚀</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+    const quotes = [
+      "💪 Keep going! Every rep counts!",
+      "🍎 Eat clean, stay fit, and love yourself!",
+      "🏋️‍♀️ Don’t count the days, make the days count!",
+      "💧 Stay hydrated, stay strong!",
+      "😎 You’re one workout away from a good mood!"
+    ];
+
+    // Change motivational quote every 5 seconds
+    setInterval(() => {
+      document.getElementById('fitness-quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+    }, 5000);
+
+    function appendMessage(role, text) {
+      const msg = document.createElement('div');
+      msg.className = role === 'user' ? 'user-msg' : 'bot-msg';
+
+      // Add icons for certain health keywords
+      let formattedText = text
+        .replace(/diet/gi, "🥗 diet")
+        .replace(/exercise/gi, "🏋️‍♂️ exercise")
+        .replace(/protein/gi, "🍳 protein")
+        .replace(/water/gi, "💧 water")
+        .replace(/sleep/gi, "😴 sleep")
+        .replace(/healthy/gi, "🍎 healthy");
+
+      msg.innerHTML = formattedText;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+      appendMessage('user', message);
+      userInput.value = '';
+
+      try {
+        const response = await axios.post('/chat', { message });
+        appendMessage('bot', response.data.reply);
+      } catch (error) {
+        appendMessage('bot', "⚠️ Sorry! My energy’s low right now. Please try again soon.");
+      }
+    }
+
+    userInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
